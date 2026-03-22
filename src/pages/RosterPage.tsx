@@ -9,7 +9,7 @@ function RosterPage() {
       <div className="page-header">
         <h1>My Roster</h1>
         <p>
-          Your selected Pokémon are stored in localStorage for now. The backend team can
+          Currently selected Pokémon are stored in localStorage for now. The backend part can
           later move this to the database if needed.
         </p>
       </div>

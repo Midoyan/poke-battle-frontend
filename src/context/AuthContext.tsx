@@ -27,8 +27,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const register = async (email: string, password: string) => {
     await registerUser(email, password);
 
-    // AUTH TEAM: if register should auto-login, store returned token here.
-    // Right now we only complete the mock request.
+    // AUTH: if register should auto-login, store returned token here.
   };
 
   const login = async (email: string, password: string) => {

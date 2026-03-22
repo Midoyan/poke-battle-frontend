@@ -3,7 +3,7 @@ import type { LeaderboardEntry } from '../types/leaderboard';
 const BACKEND_BASE_URL = 'http://localhost:5000';
 
 export async function registerUser(email: string, password: string) {
-  // BACKEND / AUTH TEAM: replace this temporary mock when /auth/register is ready.
+  // BACKEND / AUTH: replace this temporary mock when /auth/register is ready.
   // Example real implementation:
   // const response = await fetch(`${BACKEND_BASE_URL}/auth/register`, {
   //   method: 'POST',
@@ -18,7 +18,7 @@ export async function registerUser(email: string, password: string) {
 }
 
 export async function loginUser(email: string, password: string) {
-  // BACKEND / AUTH TEAM: replace this temporary mock when /auth/login is ready.
+  // BACKEND / AUTH: replace this temporary mock when /auth/login is ready.
   // Example real implementation should return a JWT.
   // const response = await fetch(`${BACKEND_BASE_URL}/auth/login`, {
   //   method: 'POST',
@@ -37,7 +37,7 @@ export async function loginUser(email: string, password: string) {
 }
 
 export async function fetchLeaderboard(token: string | null): Promise<LeaderboardEntry[]> {
-  // BACKEND TEAM: replace with GET /leaderboard.
+  // BACKEND: replace with GET /leaderboard.
   // Example real implementation:
   // const response = await fetch(`${BACKEND_BASE_URL}/leaderboard`, {
   //   headers: {
@@ -58,7 +58,7 @@ export async function fetchLeaderboard(token: string | null): Promise<Leaderboar
 }
 
 export async function submitBattleScore(score: number, token: string | null) {
-  // BACKEND TEAM: replace with POST /leaderboard.
+  // BACKEND: replace with POST /leaderboard.
   // Example real implementation:
   // const response = await fetch(`${BACKEND_BASE_URL}/leaderboard`, {
   //   method: 'POST',
