@@ -40,8 +40,7 @@ function LoginPage() {
       <div className="page-header">
         <h1>Login</h1>
         <p>
-          This page already stores a mock token in localStorage, so route protection works
-          before the real auth service is connected.
+          This page already stores a mock token in localStorage, auth service needs to be connected.
         </p>
       </div>
 
