@@ -1,73 +1,100 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { loginUser, registerUser } from '../services/backendApi';
-import type { AuthContextType, User } from '../types/auth';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { apiFetch } from '../services/api';
 
-const TOKEN_KEY = 'poke-battle-token';
-const USER_KEY = 'poke-battle-user';
+type User = {
+  id: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  roles?: string[];
+};
+
+type RegisterInput = {
+  email: string;
+  password: string;
+  confirmPassword: string;
+  firstName?: string;
+  lastName?: string;
+};
+
+type AuthContextType = {
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (input: RegisterInput) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+};
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [token, setToken] = useState<string | null>(null);
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const refreshUser = async () => {
+    try {
+      const data = await apiFetch('/auth/me');
+      setUser(data.user ?? data);
+    } catch {
+      setUser(null);
+    }
+  };
 
   useEffect(() => {
-    const savedToken = localStorage.getItem(TOKEN_KEY);
-    const savedUser = localStorage.getItem(USER_KEY);
+    const loadUser = async () => {
+      setIsLoading(true);
+      await refreshUser();
+      setIsLoading(false);
+    };
 
-    if (savedToken) {
-      setToken(savedToken);
-    }
-
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
+    loadUser();
   }, []);
 
-  const register = async (email: string, password: string) => {
-    await registerUser(email, password);
-
-    // AUTH: if register should auto-login, store returned token here.
-  };
-
   const login = async (email: string, password: string) => {
-    const data = await loginUser(email, password);
+    await apiFetch('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password })
+    });
 
-    localStorage.setItem(TOKEN_KEY, data.token);
-    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
-
-    setToken(data.token);
-    setUser(data.user);
+    await refreshUser();
   };
 
-  const logout = () => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    setToken(null);
+  const register = async (input: RegisterInput) => {
+    await apiFetch('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(input)
+    });
+  };
+
+  const logout = async () => {
+    await apiFetch('/auth/logout', {
+      method: 'DELETE'
+    });
     setUser(null);
   };
 
   const value = useMemo(
     () => ({
       user,
-      token,
-      register,
+      isAuthenticated: !!user,
+      isLoading,
       login,
+      register,
       logout,
-      isAuthenticated: Boolean(token),
+      refreshUser
     }),
-    [token, user],
+    [user, isLoading]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
+};
 
-export function useAuth() {
+export const useAuth = () => {
   const context = useContext(AuthContext);
-
   if (!context) {
     throw new Error('useAuth must be used inside AuthProvider');
   }
-
   return context;
-}
+};

@@ -3,106 +3,117 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function RegisterPage() {
-  const { register } = useAuth();
   const navigate = useNavigate();
+  const { register } = useAuth();
+
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleRegister = async (event: FormEvent) => {
     event.preventDefault();
     setError('');
-    setSuccess('');
-
-    if (!email.trim() || !password.trim()) {
-      setError('Email and password are required.');
-      return;
-    }
-
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
-      return;
-    }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError("Passwords don't match");
       return;
     }
 
     try {
       setIsSubmitting(true);
-      await register(email, password);
-      setSuccess('Registration mock call completed. You can now log in.');
-      setTimeout(() => navigate('/login'), 800);
-    } catch (submissionError) {
-      setError(
-        submissionError instanceof Error
-          ? submissionError.message
-          : 'Registration failed.',
-      );
+      await register({
+        email,
+        password,
+        confirmPassword,
+        firstName,
+        lastName
+      });
+      navigate('/login');
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Registration failed');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <section className="page">
-      <div className="page-header">
-        <h1>Create your trainer account</h1>
-        <p>
-          Frontend form is ready. Real backend registration should be plugged into the
-          commented service function later.
-        </p>
-      </div>
+    <section className="auth-page">
+      <div className="card auth-card">
+        <h1>Register</h1>
+        <p className="muted">Create your account to start building your roster.</p>
 
-      <div className="card form-card">
-        <form className="form" onSubmit={handleSubmit}>
+        <form onSubmit={handleRegister} className="auth-form">
           <div className="field">
-            <label htmlFor="register-email">Email</label>
+            <label htmlFor="firstName">First Name</label>
             <input
-              id="register-email"
+              id="firstName"
+              type="text"
+              value={firstName}
+              onChange={(event) => setFirstName(event.target.value)}
+              placeholder="Enter your first name"
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="lastName">Last Name</label>
+            <input
+              id="lastName"
+              type="text"
+              value={lastName}
+              onChange={(event) => setLastName(event.target.value)}
+              placeholder="Enter your last name"
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
               type="email"
-              placeholder="trainer@example.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
+              placeholder="Enter your email"
+              required
             />
           </div>
 
           <div className="field">
-            <label htmlFor="register-password">Password</label>
+            <label htmlFor="password">Password</label>
             <input
-              id="register-password"
+              id="password"
               type="password"
-              placeholder="Minimum 6 characters"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              placeholder="Create a password"
+              required
             />
           </div>
 
           <div className="field">
-            <label htmlFor="register-confirm-password">Confirm password</label>
+            <label htmlFor="confirmPassword">Confirm Password</label>
             <input
-              id="register-confirm-password"
+              id="confirmPassword"
               type="password"
-              placeholder="Repeat your password"
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
+              placeholder="Confirm your password"
+              required
             />
           </div>
 
-          {error && <div className="error-text">{error}</div>}
-          {success && <div className="success-text">{success}</div>}
+          {error && <p className="error-text">{error}</p>}
 
-          <button className="primary-btn" disabled={isSubmitting} type="submit">
+          <button className="primary-btn" type="submit" disabled={isSubmitting}>
             {isSubmitting ? 'Creating account...' : 'Register'}
           </button>
         </form>
 
-        <p className="muted">
-          Already have an account? <Link to="/login">Go to login</Link>
+        <p style={{ marginTop: '1rem' }}>
+          Already have an account? <Link to="/login">Login here</Link>
         </p>
       </div>
     </section>

@@ -3,80 +3,72 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function LoginPage() {
-  const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { login } = useAuth();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const redirectTo = (location.state as { from?: string } | null)?.from || '/home';
+  const from = (location.state as { from?: string } | null)?.from || '/home';
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleLogin = async (event: FormEvent) => {
     event.preventDefault();
     setError('');
-
-    if (!email.trim() || !password.trim()) {
-      setError('Email and password are required.');
-      return;
-    }
 
     try {
       setIsSubmitting(true);
       await login(email, password);
-      navigate(redirectTo, { replace: true });
-    } catch (submissionError) {
-      setError(
-        submissionError instanceof Error ? submissionError.message : 'Login failed.',
-      );
+      navigate(from, { replace: true });
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Login failed');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <section className="page">
-      <div className="page-header">
+    <section className="auth-page">
+      <div className="card auth-card">
         <h1>Login</h1>
-        <p>
-          This page already stores a mock token in localStorage, auth service needs to be connected.
-        </p>
-      </div>
+        <p className="muted">Sign in to access your Pokémon battle dashboard.</p>
 
-      <div className="card form-card">
-        <form className="form" onSubmit={handleSubmit}>
+        <form onSubmit={handleLogin} className="auth-form">
           <div className="field">
-            <label htmlFor="login-email">Email</label>
+            <label htmlFor="email">Email</label>
             <input
-              id="login-email"
+              id="email"
               type="email"
-              placeholder="trainer@example.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
+              placeholder="Enter your email"
+              required
             />
           </div>
 
           <div className="field">
-            <label htmlFor="login-password">Password</label>
+            <label htmlFor="password">Password</label>
             <input
-              id="login-password"
+              id="password"
               type="password"
-              placeholder="Enter your password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              placeholder="Enter your password"
+              required
             />
           </div>
 
-          {error && <div className="error-text">{error}</div>}
+          {error && <p className="error-text">{error}</p>}
 
-          <button className="primary-btn" disabled={isSubmitting} type="submit">
+          <button className="primary-btn" type="submit" disabled={isSubmitting}>
             {isSubmitting ? 'Logging in...' : 'Login'}
           </button>
         </form>
 
-        <p className="muted">
-          Need an account? <Link to="/register">Register here</Link>
+        <p style={{ marginTop: '1rem' }}>
+          Don&apos;t have an account? <Link to="/register">Register here</Link>
         </p>
       </div>
     </section>

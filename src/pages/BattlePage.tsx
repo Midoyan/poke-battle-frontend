@@ -14,7 +14,7 @@ const getTotalStats = (pokemon: PokemonDetails) =>
 
 function BattlePage() {
   const { roster } = useRoster();
-  const { token } = useAuth();
+  const { user } = useAuth();
   const [selectedId, setSelectedId] = useState<number | null>(roster[0]?.id ?? null);
   const [battleResult, setBattleResult] = useState('Choose your fighter and start the battle.');
   const [score, setScore] = useState(0);
@@ -63,7 +63,7 @@ function BattlePage() {
     try {
       setSubmitting(true);
       setError('');
-      const response = await submitBattleScore(score, token);
+      const response = await submitBattleScore(score);
       setSubmittedMessage(response.message);
     } catch (submissionError) {
       setError(
@@ -81,8 +81,7 @@ function BattlePage() {
       <div className="page-header">
         <h1>Battle Arena</h1>
         <p>
-          Simple frontend battle logic is already implemented. The final score submission is
-          mocked until backend POST /leaderboard is ready.
+        Battle results are calculated on the frontend, and your score is submitted to the backend leaderboard.
         </p>
       </div>
 
